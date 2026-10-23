@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Contacts</h1>
+
+<table>
+    <tr><th>Name</th><th>Company</th><th>Status</th></tr>
+    {% for contact in contacts %}
+    
+    <tr>
+        <td>{{ contact.name }}</td>
+        <td>{{ contact.company }}</td>
+        <td>{{ contact.status }}</td>
+    </tr>
+
+    {% endfor %}
+
+</table>
+
+{% endblock %}

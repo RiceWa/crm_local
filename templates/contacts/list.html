@@ -14,7 +14,10 @@
         <td>{{ contact.name }} </td>
         <td>{{ contact.company }} </td>
         <td>{{ contact.status }} </td>
-        <td><a href="{% url 'contact_edit' contact.pk %}">Edit</a> <a href="{% url 'contact_delete' contact.pk %}">Delete</a></td>
+        <td><a href="{% url 'contact_edit' contact.pk %}">Edit</a></td>
+        {% if perms.contacts.delete_contact %}
+        <td><a href="{% url 'contact_delete' contact.pk %}">Delete</a></td>
+        {% endif %}
     </tr>
 
     {% endfor %}

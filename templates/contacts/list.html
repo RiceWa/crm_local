@@ -4,14 +4,17 @@
 
 <h1>Contacts</h1>
 
+<a href="{% url 'contact_create' %}">+ Add Contact</a>
+
 <table>
     <tr><th>Name</th><th>Company</th><th>Status</th></tr>
     {% for contact in contacts %}
     
     <tr>
-        <td>{{ contact.name }}</td>
-        <td>{{ contact.company }}</td>
-        <td>{{ contact.status }}</td>
+        <td>{{ contact.name }} </td>
+        <td>{{ contact.company }} </td>
+        <td>{{ contact.status }} </td>
+        <td><a href="{% url 'contact_edit' contact.pk %}">Edit</a> <a href="{% url 'contact_delete' contact.pk %}">Delete</a></td>
     </tr>
 
     {% endfor %}

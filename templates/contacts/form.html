@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{% if is_new %}Add Contact{% else %}Edit {{ contact.name }}{% endif %}</h1>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Save</button>
+  <a href="{% url 'contact_list' %}">Cancel</a>
+</form>
+{% endblock %}

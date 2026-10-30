@@ -2,6 +2,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.http import HttpResponseNotAllowed
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
+from django.db.models import F
+from django.utils import timezone
 from .forms import ContactForm
 from .models import Contact
 
@@ -25,19 +27,36 @@ def contact_create(request):
         form = ContactForm()
     return render(request, "contacts/form.html", {"form": form, "is_new": True})
 
+EDITABLE_FIELDS = ["name", "company", "email", "phone", "status"]
+
 @login_required
 @permission_required("contacts.change_contact", raise_exception=True)
 def contact_edit(request, pk):
     contact = get_object_or_404(Contact, pk=pk)
-    if request.method == "POST":
-        form = ContactForm(request.POST, instance=contact)
-        if form.is_valid():
-            form.save()
-            messages.success(request, f"Saved {contact.name}")
-            return redirect("contact_list")
-    else:
-        form = ContactForm(instance=contact)
-    return render(request, "contacts/form.html", {"form": form, "contact": contact})
+    if request.method != "POST":
+        form = ContactForm(instance=contact, initial={"version": contact.version})
+        return render(request, "contacts/form.html", {"form": form, "contact": contact})
+
+    form = ContactForm(request.POST, instance=contact)
+    if not form.is_valid():
+        return render(request, "contacts/form.html", {"form": form, "contact": contact})
+
+    loaded_version = form.cleaned_data.get("version")
+    changes = {f: form.cleaned_data[f] for f in EDITABLE_FIELDS}
+
+    updated = Contact.objects.filter(pk=pk, version=loaded_version).update(
+        **changes,
+        version=F("version") + 1,
+        updated_at=timezone.now(),
+    )
+
+    if updated:
+        messages.success(request, f"Saved {changes['name']}.")
+        return redirect("contact_list")
+
+    # updated == 0: someone else saved first
+    messages.error(request, "Someone else saved this contact while you were editing. Please try again.")
+    return redirect("contact_list")
 
 @login_required
 @permission_required("contacts.delete_contact", raise_exception=True)

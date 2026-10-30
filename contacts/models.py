@@ -13,6 +13,8 @@ class Contact(models.Model):
     email = models.CharField(max_length=100, blank=True)
     phone = models.CharField(max_length=30, blank=True)
     status = models.CharField(max_length=20, choices=status.choices, default=status.LEAD)
+    version = models.PositiveIntegerField(default=1, editable=False) # Version check for data locking
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["name"]

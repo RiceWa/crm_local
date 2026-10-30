@@ -54,9 +54,35 @@ def contact_edit(request, pk):
         messages.success(request, f"Saved {changes['name']}.")
         return redirect("contact_list")
 
-    # updated == 0: someone else saved first
-    messages.error(request, "Someone else saved this contact while you were editing. Please try again.")
-    return redirect("contact_list")
+    # Fetch what was saved by the other user
+    current = Contact.objects.filter(pk=pk).first()
+    if current is None:
+        messages.error(request, "This contact was deleted by someone else while you were editing.")
+        return redirect("contact_list")
+
+    # List and show the differences
+    differences = []
+    for field_name in EDITABLE_FIELDS:
+        mine = changes[field_name]
+        theirs = getattr(current, field_name)
+        if mine != theirs:
+            differences.append({
+                "label": field_name.replace("_", " ").title(),
+                "mine": mine,
+                "theirs": theirs,
+            })
+
+    # Get user's edits for saving changes
+    data = request.POST.copy()
+    data["version"] = current.version
+    retry_form = ContactForm(data)
+
+    return render(
+        request,
+        "contacts/conflict.html",
+        {"form": retry_form, "contact": current, "differences": differences},
+        status=409,
+    )
 
 @login_required
 @permission_required("contacts.delete_contact", raise_exception=True)

@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 
 <html>
@@ -5,11 +6,12 @@
     <head>
         <meta charset="utf-8">
         <title>CRM Local</title>
+        <link rel="stylesheet" href="{% static 'contacts/style.css' %}">
     </head>
 
     <body>
         <nav>
-            <a href="/">Contacts</a>
+            <a href="{% url 'contact_list' %}">Contacts</a>
             <a href="/admin/">Admin</a>
 
             {% if request.user.is_authenticated %}

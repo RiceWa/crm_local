@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ contact.name }} is currently being edited</h1>
+<p>{{ lock.locked_by.get_full_name|default:lock.locked_by.username }} is editing this contact. Try again in a few minutes.</p>
+<a href="{% url 'contact_list' %}">Back to contacts</a>
+{% endblock %}

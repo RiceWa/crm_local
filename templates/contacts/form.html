@@ -5,6 +5,10 @@
   {% csrf_token %}
   {{ form.as_p }}
   <button type="submit">Save</button>
-  <a href="{% url 'contact_list' %}">Cancel</a>
+  {% if is_new %}
+  <a href="{% url 'contact_list' %}" class="cancel">Cancel</a>
+  {% else %}
+  <a href="{% url 'contact_unlock' contact.pk %}" class="cancel">Cancel</a>
+  {% endif %}
 </form>
 {% endblock %}

@@ -1,6 +1,6 @@
+from django.conf import settings
 from django.db import models
 
-# Create your models here.
 
 class Contact(models.Model):
     class status(models.TextChoices):
@@ -21,3 +21,12 @@ class Contact(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class ContactLock(models.Model):
+    contact = models.OneToOneField(Contact, on_delete=models.CASCADE, related_name="lock")
+    locked_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    locked_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.contact} locked by {self.locked_by}"

@@ -26,8 +26,6 @@ SECRET_KEY = 'django-insecure-e73tgdmlc)85-@x#b9_5-!vbr2k_-%g55ry5i&u(ld4ut_)f3v
 DEBUG = True
 
 ALLOWED_HOSTS = ['*']
-CSRF_TRUSTED_ORIGINS = ["https://*.trycloudflare.com"]
-
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
